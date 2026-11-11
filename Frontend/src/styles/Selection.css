@@ -1,0 +1,91 @@
+
+.selection-page {
+    min-height: 100vh;
+    background: #effaf3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px 7%;
+    font-family: Arial, sans-serif;
+}
+
+.selection-container {
+    width: 100%;
+    max-width: 1050px;
+    text-align: center;
+}
+
+.selection-container h1 {
+    color: #183b32;
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.selection-container > p {
+    color: #718078;
+    margin-bottom: 40px;
+}
+
+.selection-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.selection-card {
+    background: white;
+    padding: 35px 25px;
+    border-radius: 16px;
+    border: 1px solid #e1eee5;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    transition: 0.3s;
+}
+
+.selection-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+.selection-icon {
+    font-size: 48px;
+    margin-bottom: 18px;
+}
+
+.selection-card h2 {
+    color: #237c58;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.selection-card p {
+    color: #718078;
+    line-height: 1.7;
+    min-height: 55px;
+}
+
+.selection-card button {
+    background: #237c58;
+    color: white;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.selection-card button:hover {
+    background: #185d40;
+}
+
+.back-btn {
+    background: transparent;
+    color: #237c58;
+    margin-top: 30px;
+}
+
+@media (max-width: 650px) {
+    .selection-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .selection-container h1 {
+        font-size: 28px;
+    }
+}

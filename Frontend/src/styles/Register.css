@@ -1,0 +1,147 @@
+
+.register-page {
+    min-height: 100vh;
+    background: #effaf3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    font-family: Arial, sans-serif;
+}
+
+.register-container {
+    width: 100%;
+    max-width: 550px;
+}
+
+.register-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.register-header h1 {
+    color: #174b3b;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.register-header h1 span {
+    color: #42a879;
+}
+
+.register-header p,
+.form-subtitle {
+    color: #718078;
+    font-size: 14px;
+}
+
+.register-form {
+    background: white;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.register-form h2 {
+    color: #183b32;
+    margin-bottom: 10px;
+}
+
+.form-subtitle {
+    margin-bottom: 25px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+}
+
+.form-group label,
+.user-type label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #34483d;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce7df;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: #279765;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.user-type {
+    margin-bottom: 25px;
+}
+
+.type-options {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.type-options button {
+    flex: 1;
+    background: #f4f8f5;
+    color: #237c58;
+    border: 1px solid #dce7df;
+}
+
+.type-options button.selected {
+    background: #237c58;
+    color: white;
+    border-color: #237c58;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: #237c58;
+    color: white;
+    margin-top: 8px;
+}
+
+.submit-btn:hover {
+    background: #185d40;
+}
+
+.login-link {
+    text-align: center;
+    color: #718078;
+    margin-top: 25px;
+    font-size: 14px;
+}
+
+.login-link span {
+    color: #237c58;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+@media (max-width: 500px) {
+    .register-form {
+        padding: 25px 18px;
+    }
+
+    .register-header h1 {
+        font-size: 26px;
+    }
+}
