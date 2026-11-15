@@ -1,0 +1,110 @@
+
+/* Loading skeleton */
+.feedback-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.skeleton-card {
+  padding: 25px;
+  background: white;
+  border: 1px solid #e5eee8;
+  border-radius: 14px;
+}
+
+.skeleton-line {
+  height: 14px;
+  margin-bottom: 18px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg, #e7eee9 25%, #f5faf7 50%, #e7eee9 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-title { width: 65%; height: 22px; }
+.skeleton-short { width: 45%; }
+.skeleton-button { width: 55%; height: 38px; margin-top: 25px; }
+
+@keyframes skeleton-loading {
+  to { background-position: -200% 0; }
+}
+
+/* Toast notifications */
+.feedback-toast {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(400px, calc(100vw - 32px));
+  padding: 16px 18px;
+  background: white;
+  border: 1px solid #cbded2;
+  border-left: 5px solid #237c58;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
+  color: #174b3b;
+}
+
+.feedback-toast.error {
+  border-left-color: #b42318;
+  color: #b42318;
+}
+
+.feedback-toast span { flex: 1; }
+
+.feedback-toast button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Empty states */
+.feedback-empty {
+  padding: 45px 24px;
+  text-align: center;
+  background: white;
+  border: 1px dashed #cbded2;
+  border-radius: 14px;
+  color: #64756b;
+}
+
+.feedback-empty svg { color: #42a879; }
+.feedback-empty h3 { color: #174b3b; margin-bottom: 8px; }
+.feedback-empty p { line-height: 1.6; }
+
+.feedback-empty button {
+  padding: 11px 20px;
+  background: #237c58;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 850px) {
+  .feedback-grid { grid-template-columns: 1fr; }
+  .feedback-toast { top: 16px; right: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line { animation: none; }
+}
