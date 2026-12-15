@@ -1,0 +1,8 @@
+.request-board .donation-status.pending { background: #fff3d6; color: #92400e; }
+.request-board .donation-status.accepted { background: #e1f5e8; color: #166534; }
+.request-card-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.request-create-area { margin-top: 24px; }
+.request-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.request-board .action-card { overflow-wrap: anywhere; }
+.request-board .action-card p { flex: initial; }
+.request-board .request-card-actions { margin-top: auto; }

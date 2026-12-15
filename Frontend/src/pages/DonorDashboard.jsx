@@ -1,29 +1,26 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   HeartHandshake, Package, PlusCircle, ClipboardList,
-  UserRound, LogOut, RefreshCw
+  RefreshCw
 } from "lucide-react";
 import API from "../services/api";
+import DashboardSidebar from "../components/DashboardSidebar";
+import RequestBoard from "../components/RequestBoard";
 import LoadingSkeleton from "../components/LoadingSkeleton";
 import EmptyState from "../components/EmptyState";
 import Toast from "../components/Toast";
+import { CATEGORIES, fieldsForCategory } from "../config/donationCategories";
 import "../styles/Dashboard.css";
-
-const CATEGORIES = [
-  "Food & Groceries", "Clothing", "Education",
-  "Medical & Healthcare", "Electronics", "Household Essentials",
-  "Financial Assistance", "Services & Volunteering",
-  "Animal Welfare", "Other Donations"
-];
+import { getGreeting } from "../utils/greetings";
 
 const initialForm = () => ({
   title: "", description: "", category: "Clothing",
-  subcategory: "", donationType: "Goods",
+  subcategory: "",
   quantity: 1, unit: "Pieces", condition: "Not Applicable",
   amount: "", serviceMode: "In Person", durationHours: "",
-  isPerishable: false, itemExpiresAt: "", listingExpiresAt: "",
+  isPerishable: false, itemExpiresAt: "", expiryHours: "", listingExpiresAt: "",
   stateCode: "", state: "", district: "", city: "",
   locality: "", address: "", pincode: "",
   fulfillmentMethod: "Pickup"
@@ -62,20 +59,53 @@ function Field({
 
 export default function DonorDashboard() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedView = searchParams.get("view");
+  const activeView = ["create", "manage"].includes(requestedView)
+    ? requestedView
+    : "home";
+  const showForm = activeView === "create";
+  const selectView = (view) => {
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (view === "home") next.delete("view");
+      else next.set("view", view);
+      return next;
+    });
+  };
 
-  const [user] = useState(() => {
+  const [user, setUser] = useState(() => {
+  try {
+    return JSON.parse(sessionStorage.getItem("careconnect_user") || "{}");
+  } catch {
+    return {};
+  }
+});
+
+useEffect(() => {
+  const syncUser = () => {
     try {
-      return JSON.parse(sessionStorage.getItem("careconnect_user") || "{}");
+      setUser(
+        JSON.parse(sessionStorage.getItem("careconnect_user") || "{}")
+      );
     } catch {
-      return {};
+      setUser({});
     }
-  });
+  };
+
+  window.addEventListener("focus", syncUser);
+
+  return () => {
+    window.removeEventListener("focus", syncUser);
+  };
+}, []);
 
   const [donations, setDonations] = useState([]);
   const [form, setForm] = useState(initialForm);
+  const categoryFields = fieldsForCategory(form.category);
+  const donationType = categoryFields.kind;
   const [states, setStates] = useState([]);
   const [districts, setDistricts] = useState([]);
-  const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState(null);
@@ -154,7 +184,15 @@ export default function DonorDashboard() {
   const change = e => {
     const { name, value, type, checked } = e.target;
 
-    if (name === "stateCode") {
+    if (name === "category") {
+      const fields = fieldsForCategory(value);
+      setForm(current => ({
+        ...current, category: value, subcategory: "", quantity: 1,
+        unit: fields.unit || "", condition: "Not Applicable", amount: "",
+        serviceMode: "In Person", durationHours: "",
+        isPerishable: false, itemExpiresAt: "", expiryHours: ""
+      }));
+    } else if (name === "stateCode") {
       setDistricts([]);
       setForm(f => ({
         ...f,
@@ -171,8 +209,8 @@ export default function DonorDashboard() {
   };
 
   const physical =
-    form.donationType === "Goods" ||
-    (form.donationType === "Service" && form.serviceMode !== "Online");
+    donationType === "Goods" ||
+    (donationType === "Service" && form.serviceMode !== "Online");
 
   const submit = async e => {
     e.preventDefault();
@@ -187,18 +225,22 @@ export default function DonorDashboard() {
       return notify("Complete all location fields with a valid 6-digit PIN code.", "error");
     }
 
-    if (form.donationType === "Goods" &&
+    if (donationType === "Goods" &&
       (!Number.isInteger(+form.quantity) || +form.quantity < 1)) {
       return notify("Enter a positive whole-number quantity.", "error");
     }
 
-    if (form.donationType === "Money" && !(+form.amount >= 0.01)) {
+    if (donationType === "Money" && (!Number.isFinite(+form.amount) || +form.amount < 0.01)) {
       return notify("Enter an amount of at least ₹0.01.", "error");
     }
 
-    if (form.donationType === "Goods" && form.isPerishable &&
-      (!form.itemExpiresAt || new Date(form.itemExpiresAt).getTime() <= now)) {
-      return notify("Choose a future item expiry date.", "error");
+    const foodExpiryInHours = form.category === "Food & Groceries" && form.isPerishable;
+    const expiryTime = foodExpiryInHours
+      ? now + Number(form.expiryHours) * 60 * 60 * 1000
+      : new Date(form.itemExpiresAt).getTime();
+    if (donationType === "Goods" && form.isPerishable &&
+      (foodExpiryInHours ? (!Number.isFinite(+form.expiryHours) || +form.expiryHours <= 0 || +form.expiryHours > 720) : !form.itemExpiresAt || expiryTime <= now)) {
+      return notify(foodExpiryInHours ? "Enter valid expiry hours (greater than 0, up to 720)." : "Choose a future item expiry date.", "error");
     }
 
     if (form.listingExpiresAt &&
@@ -206,9 +248,9 @@ export default function DonorDashboard() {
       return notify("Choose a future listing deadline.", "error");
     }
 
-    if (form.donationType === "Goods" && form.isPerishable &&
+    if (donationType === "Goods" && form.isPerishable &&
       form.listingExpiresAt &&
-      new Date(form.listingExpiresAt) > new Date(form.itemExpiresAt)) {
+      new Date(form.listingExpiresAt).getTime() > expiryTime) {
       return notify("Listing deadline cannot exceed item expiry.", "error");
     }
 
@@ -216,31 +258,30 @@ export default function DonorDashboard() {
       title: form.title.trim(),
       description: form.description.trim(),
       category: form.category,
-      subcategory: form.subcategory.trim(),
-      donationType: form.donationType
+      subcategory: form.subcategory.trim()
     };
 
     if (form.listingExpiresAt) {
       payload.listingExpiresAt = new Date(form.listingExpiresAt).toISOString();
     }
 
-    if (form.donationType === "Goods") {
+    if (donationType === "Goods") {
       Object.assign(payload, {
         quantity: +form.quantity,
         unit: form.unit.trim(),
         condition: form.condition,
         isPerishable: form.isPerishable,
         ...(form.isPerishable
-          ? { itemExpiresAt: new Date(form.itemExpiresAt).toISOString() }
+          ? { itemExpiresAt: new Date(expiryTime).toISOString() }
           : {})
       });
     }
 
-    if (form.donationType === "Money") {
+    if (donationType === "Money") {
       payload.amount = +form.amount;
     }
 
-    if (form.donationType === "Service") {
+    if (donationType === "Service") {
       payload.serviceDetails = {
         mode: form.serviceMode,
         ...(form.durationHours !== ""
@@ -260,10 +301,19 @@ export default function DonorDashboard() {
     setSaving(true);
 
     try {
-      await API.post("/donations", payload);
+      const { data } = await API.post("/donations", payload);
+      if (data.donation?._id) {
+        setDonations(current => [
+          data.donation,
+          ...current.filter(donation => donation._id !== data.donation._id)
+        ]);
+      }
       setForm(initialForm());
       setDistricts([]);
-      setShowForm(false);
+      setSearch("");
+      setStatus("All");
+      setCategory("All");
+      selectView("home");
 
       try {
         await refresh();
@@ -330,33 +380,19 @@ export default function DonorDashboard() {
     }
   };
 
-  const logout = () => {
-    sessionStorage.removeItem("careconnect_token");
-    sessionStorage.removeItem("careconnect_user");
-    navigate("/login", { replace: true });
-  };
-
   return (
-    <div className="dashboard-page">
+    <div className="dashboard-page cc-dashboard-layout">
       <Toast
         message={notice.message}
         type={notice.type}
         onClose={() => setNotice({ message: "", type: "success" })}
       />
 
-      <header className="dashboard-header">
-        <div className="dashboard-brand">
-          <HeartHandshake />
-          <h2>CareConnect</h2>
-        </div>
-        <button className="dashboard-logout" onClick={logout}>
-          <LogOut size={18} /> Logout
-        </button>
-      </header>
+      <DashboardSidebar role="Donor" active={activeView} onSelect={selectView} />
 
-      <main className="dashboard-main">
-        <section className="dashboard-welcome">
-          <h1>Welcome, {user.fullName || "Donor"}!</h1>
+      <main className="dashboard-main cc-dashboard-content">
+        {activeView === "home" && <><section className="dashboard-welcome">
+          <h1>{getGreeting()}, {user?.fullName || "Donor"}!</h1>
           <p>Manage your donations and make a difference.</p>
         </section>
 
@@ -375,40 +411,7 @@ export default function DonorDashboard() {
           ))}
         </section>
 
-        <h2 className="dashboard-section-title">Quick Actions</h2>
-
-        <section className="dashboard-actions">
-          <div className="action-card">
-            <PlusCircle />
-            <h3>Create Donation</h3>
-            <p>Donate goods, money or services.</p>
-            <button onClick={() => setShowForm(v => !v)}>
-              {showForm ? "Close Form" : "Create Donation"}
-            </button>
-          </div>
-
-          <div className="action-card">
-            <Package />
-            <h3>Manage Donations</h3>
-            <p>View and update your listings.</p>
-            <button onClick={() =>
-              document.getElementById("my-donations")?.scrollIntoView({
-                behavior: "smooth"
-              })
-            }>
-              View Donations
-            </button>
-          </div>
-
-          <div className="action-card">
-            <UserRound />
-            <h3>My Profile</h3>
-            <p>View your account details.</p>
-            <button onClick={() => navigate("/profile")}>
-              View Profile
-            </button>
-          </div>
-        </section>
+        </>}
 
         {showForm && (
           <section className="dashboard-donation-form">
@@ -428,49 +431,48 @@ export default function DonorDashboard() {
                   {options(CATEGORIES)}
                 </Field>
 
-                <Field label="Subcategory" name="subcategory"
+                <Field label={categoryFields.subcategoryLabel} name="subcategory"
                   value={form.subcategory} onChange={change} />
-
-                <Field label="Donation Type *" name="donationType"
-                  value={form.donationType} onChange={change}>
-                  {options(["Goods", "Money", "Service"])}
-                </Field>
               </div>
 
-              {form.donationType === "Goods" && (
+              <h3>{form.category} Details</h3>
+              <p className="donation-form-hint">{categoryFields.hint}</p>
+              {donationType === "Goods" && (
                 <>
-                  <h3>Goods Details</h3>
                   <div className="donation-form-grid">
-                    <Field label="Quantity *" name="quantity"
+                    <Field label={`${categoryFields.quantityLabel} *`} name="quantity"
                       type="number" min="1" step="1"
                       value={form.quantity} onChange={change} required />
 
                     <Field label="Unit" name="unit"
                       value={form.unit} onChange={change} />
 
-                    <Field label="Condition" name="condition"
+                    {categoryFields.condition && <Field label="Condition" name="condition"
                       value={form.condition} onChange={change}>
                       {options(["Not Applicable", "New", "Like New", "Used"])}
-                    </Field>
+                    </Field>}
 
-                    <label className="checkbox-field">
+                    {categoryFields.expiry && <label className="checkbox-field">
                       <input type="checkbox" name="isPerishable"
                         checked={form.isPerishable} onChange={change} />
-                      Perishable item
-                    </label>
+                      {form.category === "Food & Groceries" ? "Perishable food / groceries" : "Item has an expiry date"}
+                    </label>}
 
-                    {form.isPerishable && (
+                    {form.isPerishable && (form.category === "Food & Groceries" ? (
+                      <Field label="Item expiry (hours from posting) *" name="expiryHours"
+                        type="number" min="0.1" step="0.1" value={form.expiryHours}
+                        onChange={change} required placeholder="Example: 4" />
+                    ) : (
                       <Field label="Item Expiry *" name="itemExpiresAt"
                         type="datetime-local" value={form.itemExpiresAt}
                         onChange={change} required />
-                    )}
+                    ))}
                   </div>
                 </>
               )}
 
-              {form.donationType === "Money" && (
+              {donationType === "Money" && (
                 <>
-                  <h3>Monetary Donation</h3>
                   <div className="donation-form-grid">
                     <Field label="Amount (INR) *" name="amount"
                       type="number" min="0.01" step="0.01"
@@ -479,9 +481,8 @@ export default function DonorDashboard() {
                 </>
               )}
 
-              {form.donationType === "Service" && (
+              {donationType === "Service" && (
                 <>
-                  <h3>Service Details</h3>
                   <div className="donation-form-grid">
                     <Field label="Service Mode *" name="serviceMode"
                       value={form.serviceMode} onChange={change}>
@@ -549,10 +550,10 @@ export default function DonorDashboard() {
           </section>
         )}
 
-        <section id="my-donations" className="donation-list-section">
+        {activeView !== "create" && <section id="my-donations" className="donation-list-section">
           <div className="dashboard-list-heading">
             <div>
-              <h2 className="dashboard-section-title">My Donation Listings</h2>
+              <h2 className="dashboard-section-title">Manage Donations</h2>
               <p>Showing {filtered.length} of {donations.length} donations</p>
             </div>
 
@@ -589,7 +590,7 @@ export default function DonorDashboard() {
               message="Try changing your filters or create a donation."
               action="Create Donation"
               onAction={() => {
-                setShowForm(true);
+                selectView("create");
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
             />
@@ -602,6 +603,7 @@ export default function DonorDashboard() {
                   <p>{d.description}</p>
                   <p><strong>Category:</strong> {d.category}</p>
                   <p><strong>Type:</strong> {d.donationType}</p>
+                  {d.itemExpiresAt && <p className="donation-expiry"><strong>Item expires:</strong> {new Date(d.itemExpiresAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>}
 
                   <span className={`donation-status ${d.status?.toLowerCase() || ""}`}>
                     {d.status || "Unknown"}
@@ -621,28 +623,31 @@ export default function DonorDashboard() {
                     </p>
                   )}
 
-                  <button onClick={() => navigate(`/donations/${d._id}`)}>
-                    View Details
-                  </button>
-
-                  {d.status === "Available" && (
-                    <button disabled={busyId === d._id}
-                      onClick={() => update(d._id, "cancel")}>
-                      {busyId === d._id ? "Processing..." : "Cancel Donation"}
+                  <div className="donation-card-actions">
+                    <button onClick={() => navigate(`/donations/${d._id}`)}>
+                      View Details
                     </button>
-                  )}
 
-                  {d.status === "Reserved" && (
-                    <button disabled={busyId === d._id}
-                      onClick={() => update(d._id, "complete")}>
-                      {busyId === d._id ? "Processing..." : "Mark Completed"}
-                    </button>
-                  )}
+                    {d.status === "Available" && (
+                      <button disabled={busyId === d._id}
+                        onClick={() => update(d._id, "cancel")}>
+                        {busyId === d._id ? "Processing..." : "Cancel Donation"}
+                      </button>
+                    )}
+
+                    {d.status === "Reserved" && (
+                      <button disabled={busyId === d._id}
+                        onClick={() => update(d._id, "complete")}>
+                        {busyId === d._id ? "Processing..." : "Mark Completed"}
+                      </button>
+                    )}
+                  </div>
                 </article>
               ))}
             </div>
           )}
-        </section>
+        </section>}
+        {activeView !== "create" && <RequestBoard role="Donor" />}
       </main>
     </div>
   );

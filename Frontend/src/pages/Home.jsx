@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import "../styles/Home.css";
+import { HeartHandshake } from "lucide-react";
 
 function Home() {
 
@@ -9,6 +10,7 @@ function Home() {
             {/* Navbar */}
             <nav className="navbar">
                 <div className="logo">
+                    <HeartHandshake size={30} />
                     Care<span>Connect</span>
                 </div>
 

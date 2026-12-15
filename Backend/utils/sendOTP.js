@@ -1,34 +1,54 @@
-import transporter from "../config/email.js";
 
-const sendOTP = async (email, otp) => {
-    const mailOptions = {
-        from: `"CareConnect" <${process.env.EMAIL_USER}>`,
-        to: email,
-        subject: "CareConnect - Email Verification OTP",
+import sendEmail from "../config/email.js";
 
-        html: `
-            <div style="font-family: Arial; padding: 20px;">
-                <h2>Welcome to CareConnect!</h2>
+const sendOTP = async (email, otp, purpose = "registration") => {
+  const senderEmail = process.env.BREVO_SENDER_EMAIL;
 
-                <p>Thank you for registering.</p>
+  if (!senderEmail) {
+    throw new Error("BREVO_SENDER_EMAIL is missing in .env");
+  }
 
-                <p>Your email verification OTP is:</p>
+  const isPasswordReset = purpose === "password-reset";
 
-                <h1 style="color: #2563eb; letter-spacing: 8px;">
-                    ${otp}
-                </h1>
+  const subject = isPasswordReset
+    ? "CareConnect - Password Reset OTP"
+    : "CareConnect - Email Verification OTP";
 
-                <p>This OTP is valid for 5 minutes.</p>
+  const heading = isPasswordReset
+    ? "Reset Your CareConnect Password"
+    : "Welcome to CareConnect!";
 
-                <p>Please do not share this OTP with anyone.</p>
+  const description = isPasswordReset
+    ? "Use this OTP to reset your account password:"
+    : "Your email verification OTP is:";
 
-                <br>
-                <p>Regards,<br>CareConnect Team</p>
-            </div>
-        `
-    };
+  const emailData = {
+    sender: {
+      name: process.env.BREVO_SENDER_NAME || "CareConnect",
+      email: senderEmail
+    },
+    to: [{ email }],
+    subject,
+    htmlContent: `
+      <div style="font-family:Arial,sans-serif;padding:20px">
+        <h2>${heading}</h2>
+        <p>${description}</p>
+        <h1 style="color:#237c58;letter-spacing:6px">
+          ${otp}
+        </h1>
+        <p>This OTP is valid for 5 minutes.</p>
+        <p>Do not share this OTP with anyone.</p>
+        ${
+          isPasswordReset
+            ? "<p>If you did not request a password reset, you can ignore this email.</p>"
+            : ""
+        }
+        <p>Regards,<br>CareConnect Team</p>
+      </div>
+    `
+  };
 
-    await transporter.sendMail(mailOptions);
+  return await sendEmail(emailData);
 };
 
 export default sendOTP;

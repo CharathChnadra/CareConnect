@@ -1,17 +1,36 @@
-import nodemailer from "nodemailer";
-import dotenv from "dotenv";
 
-dotenv.config();
+import "dotenv/config";
 
-const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
+const sendEmail = async (emailData) => {
+  const apiKey = process.env.BREVO_API_KEY;
 
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS?.replace(/\s/g, "")
+  if (!apiKey) {
+    throw new Error("BREVO_API_KEY is missing in .env");
+  }
+
+  const response = await fetch(
+    "https://api.brevo.com/v3/smtp/email",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "api-key": apiKey,
+      },
+      body: JSON.stringify(emailData),
     }
-});
+  );
 
-export default transporter;
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      `Brevo email failed (${response.status}): ${
+        result.message || "Unknown error"
+      }`
+    );
+  }
+
+  return result;
+};
+
+export default sendEmail;

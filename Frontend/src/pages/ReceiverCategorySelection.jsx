@@ -33,6 +33,30 @@ function ReceiverCategorySelection() {
       title: "Community Kitchens & Food Banks",
       description:
         "Register your community kitchen or food bank to receive food and other essential donations."
+    },
+    {
+      value: "Old Age Home & Elderly Care Center",
+      icon: "👵",
+      title: "Old Age Homes & Elderly Care Centers",
+      description: "Support homes and centers caring for senior citizens."
+    },
+    {
+      value: "Educational & Student Support Institution",
+      icon: "🎓",
+      title: "Educational & Student Support Institutions",
+      description: "Register an educational organization supporting students in need."
+    },
+    {
+      value: "Healthcare & Disability Support Organization",
+      icon: "🏥",
+      title: "Healthcare & Disability Support Organizations",
+      description: "Register a charitable healthcare or disability support organization."
+    },
+    {
+      value: "Animal Shelter & Welfare Organization",
+      icon: "🐾",
+      title: "Animal Shelters & Welfare Organizations",
+      description: "Register an animal rescue, shelter or welfare organization."
     }
   ];
 

@@ -18,21 +18,21 @@
 }
 
 .circle-back {
-  position: absolute;
-  top: 0;
-  left: 0;
+   position: absolute;
+  top: 50px;
+  left: 50px;
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid #b9d9c5;
-  background: white;
   color: #174b3b;
+  border: 1px solid #b9d9c5;
   font-size: 25px;
   cursor: pointer;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   box-shadow: 0 3px 12px rgba(23, 75, 59, 0.08);
-  transition: background 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .circle-back:hover {

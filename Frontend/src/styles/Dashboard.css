@@ -478,3 +478,40 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* CareConnect shared left sidebar */
+.cc-dashboard-layout { display: flex; align-items: stretch; }
+.cc-sidebar { width: 245px; flex: 0 0 245px; min-height: 100vh; background: #fff; border-right: 1px solid #e5eee8; padding: 24px 14px; box-sizing: border-box; position: sticky; top: 0; height: 100vh; }
+.cc-sidebar-brand { display: flex; align-items: center; gap: 10px; color: #237c58; font-size: 21px; font-weight: 750; text-decoration: none; padding: 10px; margin-bottom: 28px; }
+.cc-sidebar-links { display: flex; flex-direction: column; gap: 8px; }
+.cc-sidebar-link { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 12px; border: 0; border-radius: 10px; background: transparent; color: #174b3b; font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; text-align: left; box-sizing: border-box; }
+.cc-sidebar-link:hover { background: #eff8f2; }
+.cc-sidebar-link.active { background: #e1f5e8; color: #176343; font-weight: 700; }
+.cc-dashboard-content { flex: 1; min-width: 0; width: auto; max-width: 1200px; box-sizing: border-box; }
+.cc-profile-card { background: white; padding: 28px; border: 1px solid #e5eee8; border-radius: 16px; }
+.cc-profile-card h2 { margin-top: 0; }
+.cc-profile-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; }
+.cc-profile-fields > div { display: flex; flex-direction: column; gap: 7px; overflow-wrap: anywhere; }
+.cc-profile-fields strong { font-size: 13px; color: #64756b; }
+.cc-profile-logout { margin-top: 24px; }
+@media(max-width: 750px) { .cc-dashboard-layout { flex-direction: column; } .cc-sidebar { width: 100%; height: auto; min-height: 0; flex-basis: auto; position: static; padding: 12px; } .cc-sidebar-brand { margin-bottom: 8px; } .cc-sidebar-links { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; } .cc-sidebar-link { flex-direction: column; gap: 5px; font-size: 11px; text-align: center; padding: 9px 3px; } .cc-profile-fields { grid-template-columns: 1fr; } }
+
+/* Donation card actions on donor and receiver dashboards. */
+.donation-card-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+}
+
+.donation-card-actions button {
+  flex: 0 0 auto;
+  padding: 11px 13px;
+}
+
+/* Receiver actions remain in the same row, including narrow cards. */
+.receiver-card-actions { flex-wrap: nowrap; }
+.receiver-card-actions button { flex: 1 1 0; min-width: 0; white-space: normal; }

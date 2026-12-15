@@ -1,6 +1,9 @@
 
 import mongoose from "mongoose";
 import Donation from "../models/Donation.js";
+import User from "../models/Users.js";
+import { sendAcceptanceEmail, sendCancellationEmail } from "../utils/sendAcceptanceEmail.js";
+import { kindForCategory } from "../utils/donationCategory.js";
 
 // Common response helpers
 const fail = (res, status, message) =>
@@ -108,7 +111,6 @@ export const createDonation = async (req, res) => {
       description,
       category,
       subcategory,
-      donationType,
       quantity,
       unit,
       amount,
@@ -119,30 +121,19 @@ export const createDonation = async (req, res) => {
       listingExpiresAt,
       location,
       fulfillmentMethod,
-    } = req.body;
+    } = req.body || {};
+
+    const donationType = kindForCategory(category);
 
     if (
-      !title?.trim() ||
-      !description?.trim() ||
-      !category ||
+      typeof title !== "string" || !title.trim() ||
+      typeof description !== "string" || !description.trim() ||
       !donationType
     ) {
       return fail(
         res,
         400,
-        "Title, description, category and donation type are required"
-      );
-    }
-
-    if (
-      !["Goods", "Money", "Service"].includes(
-        donationType
-      )
-    ) {
-      return fail(
-        res,
-        400,
-        "Invalid donation type"
+        "Title, description and a valid category are required"
       );
     }
 
@@ -166,6 +157,13 @@ export const createDonation = async (req, res) => {
         400,
         "Amount is required for money donations"
       );
+    }
+
+    if (donationType === "Money" && (
+      !["number", "string"].includes(typeof amount) ||
+      !Number.isFinite(Number(amount)) || Number(amount) < 0.01
+    )) {
+      return fail(res, 400, "Enter an amount of at least ₹0.01");
     }
 
     if (
@@ -540,6 +538,12 @@ export const acceptDonation = async (
       );
     }
 
+    void User.findById(donation.donor).select("email fullName organizationName").lean()
+      .then(donor => donor?.email && sendAcceptanceEmail({ recipient: donor.email,
+        recipientName: donor.organizationName || donor.fullName,
+        actorName: req.user.organizationName || req.user.fullName || "a receiver", title: donation.title, type: "donation" }))
+      .catch(error => console.error("Donation notification lookup failed:", error.message));
+
     return res.json({
       success: true,
       message: "Donation reserved successfully",
@@ -659,6 +663,14 @@ export const cancelDonation = async (
           "Reservation not found or two-hour cancellation window expired"
         );
       }
+
+      // Inform the donor only after the reservation has been released.
+      void User.findById(donation.donor).select("email fullName organizationName").lean()
+        .then(donor => donor?.email && sendCancellationEmail({ recipient: donor.email,
+          recipientName: donor.organizationName || donor.fullName,
+          actorName: req.user.organizationName || req.user.fullName || "The receiver",
+          title: donation.title, type: "donation" }))
+        .catch(error => console.error("Donation cancellation notification lookup failed:", error.message));
 
       return res.json({
         success: true,
@@ -839,6 +851,13 @@ export const getDonationById = async (
     // Only the donor or receiver who accepted
     // the donation can view the full address.
     const result = { ...donation };
+
+    result.donorContact = await User.findById(donation.donor)
+      .select("fullName organizationName phone email").lean();
+    if (donation.acceptedBy && (isDonor || isAcceptedReceiver)) {
+      result.receiverContact = await User.findById(donation.acceptedBy)
+        .select("fullName organizationName phone email").lean();
+    }
 
     if (!isDonor && !isAcceptedReceiver) {
       if (result.location) {

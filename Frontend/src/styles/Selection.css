@@ -22,12 +22,11 @@
 
 .selection-back {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: 50px;
+  left: 50px;
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #ffffff;
   color: #174b3b;
   border: 1px solid #b9d9c5;
   font-size: 25px;

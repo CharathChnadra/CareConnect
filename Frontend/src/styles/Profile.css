@@ -1,0 +1,175 @@
+/* CareConnect profile enhancement — add after Dashboard.css */
+.dashboard-page:has(.cc-profile-card) { --profile-green:#176b4d; --profile-ink:#173c30; --profile-muted:#657a70; --profile-border:#e0ece5; background:linear-gradient(155deg,#f0f8f3 0%,#f9fcfa 70%); }
+.dashboard-page:has(.cc-profile-card) .dashboard-welcome { position:relative; overflow:hidden; background:linear-gradient(120deg,#125b43,#24845d); box-shadow:0 12px 30px #135b4320; border-radius:20px; }
+.dashboard-page:has(.cc-profile-card) .dashboard-welcome::after { content:""; position:absolute; width:230px; height:230px; border:45px solid #ffffff10; border-radius:50%; right:-75px; top:-130px; pointer-events:none; }
+.dashboard-page:has(.cc-profile-card) .dashboard-welcome h1 { font-size:clamp(26px,3vw,38px); letter-spacing:-.8px; }
+.dashboard-page:has(.cc-profile-card) .dashboard-welcome p { color:#e1f5e9; }
+.dashboard-page:has(.cc-profile-card) .dashboard-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:25px; }
+.dashboard-page:has(.cc-profile-card) .stat-card { background:#fff; border:1px solid var(--profile-border); border-radius:17px; padding:22px; box-shadow:0 6px 24px #153e2d0a; transition:transform .2s,box-shadow .2s; }
+.dashboard-page:has(.cc-profile-card) .stat-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px #153e2d15; }
+.dashboard-page:has(.cc-profile-card) .stat-card h3 { color:var(--profile-muted); font-size:13px; font-weight:650; margin:0 0 12px; }
+.dashboard-page:has(.cc-profile-card) .stat-card p { color:var(--profile-green); font-size:clamp(26px,3vw,36px); font-weight:800; margin:0; }
+.cc-profile-card { position:relative; background:#fff; border:1px solid var(--profile-border); border-radius:22px; padding:clamp(22px,3vw,38px); box-shadow:0 12px 42px #173c3010; color:var(--profile-ink); }
+.cc-profile-card::before { content:""; display:block; position:absolute; top:0; left:30px; right:30px; height:4px; background:linear-gradient(90deg,#1b7754,#6bcf96); border-radius:0 0 6px 6px; }
+.cc-profile-card h1,.cc-profile-card h2 { font-size:clamp(22px,2.4vw,28px); letter-spacing:-.5px; color:var(--profile-ink); margin:0 0 23px; }
+.cc-profile-card > img { display:block; width:108px !important; height:108px !important; border-radius:50% !important; object-fit:cover; border:4px solid white; outline:3px solid #c8ebd6; box-shadow:0 6px 18px #176b4d24; margin-bottom:20px; }
+.cc-profile-card > label { display:block; width:fit-content; max-width:100%; padding:13px 16px; border:1px dashed #9fcdb1; background:#f4fbf6; border-radius:12px; color:#356a52; font-size:13px; font-weight:600; line-height:1.8; }
+.cc-profile-card input[type="file"] { display:block; max-width:100%; margin-top:7px; font-size:12px; color:var(--profile-muted); }
+.cc-profile-card input[type="file"]::file-selector-button { border:0; border-radius:8px; padding:8px 12px; background:#d9f1e3; color:#155e43; font-weight:700; cursor:pointer; margin-right:10px; }
+.cc-profile-card > button,.cc-profile-card form > button { border:0; border-radius:10px; background:var(--profile-green); color:white; font-size:14px; font-weight:700; padding:12px 20px; cursor:pointer; transition:background .2s,transform .2s; }
+.cc-profile-card > button:hover,.cc-profile-card form > button:hover { background:#10553c; transform:translateY(-1px); }
+.cc-profile-card form > button[type="button"] { background:#eef4f0; color:#315e49; margin-left:10px; }
+.cc-profile-card form > button[type="button"]:hover { background:#e0eae3; }
+.cc-profile-card button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+.cc-profile-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:25px; }
+.cc-profile-fields > div { min-width:0; display:flex; flex-direction:column; gap:9px; padding:17px 19px; background:#f8fbf9; border:1px solid #e8f0ea; border-radius:13px; overflow-wrap:anywhere; transition:border-color .2s; }
+.cc-profile-fields > div:hover { border-color:#b5ddc5; }
+.cc-profile-fields strong { color:#6a8174; font-size:12px; font-weight:750; text-transform:uppercase; letter-spacing:.6px; }
+.cc-profile-fields span { color:#1a4232; font-size:15px; font-weight:600; line-height:1.55; }
+.cc-profile-fields label { display:flex; flex-direction:column; gap:8px; color:#4c6859; font-size:13px; font-weight:700; text-transform:capitalize; }
+.cc-profile-fields input { width:100%; min-width:0; padding:12px 13px; border:1px solid #d6e5da; border-radius:10px; outline:none; background:#fff; color:#173c30; font:inherit; font-weight:500; }
+.cc-profile-fields input:focus { border-color:#25865c; box-shadow:0 0 0 3px #25865c1c; }
+.cc-profile-card form { margin-top:18px; }
+.cc-profile-card a { color:#16734f; font-weight:700; text-decoration:none; }
+.cc-profile-card a:hover { text-decoration:underline; }
+.cc-profile-logout { margin-top:25px; border-radius:11px; padding:12px 20px; font-weight:700; }
+.dashboard-page:has(.cc-profile-card) .dashboard-error { border-radius:12px; margin-bottom:18px; }
+@media(max-width:950px) { .dashboard-page:has(.cc-profile-card) .dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .dashboard-page:has(.cc-profile-card) .dashboard-main { padding:20px 14px; } .dashboard-page:has(.cc-profile-card) .dashboard-welcome { padding:25px 20px; } .dashboard-page:has(.cc-profile-card) .dashboard-stats { gap:10px; } .dashboard-page:has(.cc-profile-card) .stat-card { padding:15px; } .cc-profile-card { padding:22px 16px; border-radius:16px; } .cc-profile-fields { grid-template-columns:1fr; gap:10px; } .cc-profile-fields > div { padding:14px; } .cc-profile-card form > button { margin-top:8px; } }
+
+.cc-profile-avatar { flex:0 0 auto; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:50%; background:linear-gradient(135deg,#16694a,#3aa475); color:#fff; font-size:clamp(22px,3vw,39px); font-weight:800; letter-spacing:1px; border:4px solid #fff; outline:3px solid #c8ebd6; box-shadow:0 6px 18px #176b4d24; margin:12px 0 20px; }
+.cc-profile-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+.donation-expiry { color:#a65316; font-weight:650; }
+
+/* Email verification section */
+
+.cc-profile-card form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 18px 0 12px;
+  color: #315e49;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cc-profile-card form > label input[type="email"] {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #d6e5da;
+  border-radius: 11px;
+  background: #f8fbf9;
+  color: #173c30;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cc-profile-card input[type="email"]:focus,
+.cc-profile-card input[inputmode="numeric"]:focus {
+  border-color: #24845d;
+  box-shadow: 0 0 0 3px #24845d20;
+}
+
+.cc-profile-card input:disabled {
+  background: #eef4f0;
+  cursor: not-allowed;
+}
+
+/* Verify Email button */
+.cc-profile-card form > button[type="button"] {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* OTP verification container */
+.cc-profile-card form > div:has(input[inputmode="numeric"]) {
+  margin: 16px 0;
+  padding: 20px;
+  background: #f4fbf6;
+  border: 1px solid #c8ebd6;
+  border-radius: 14px;
+}
+
+.cc-profile-card form > div:has(input[inputmode="numeric"]) p {
+  color: #356a52;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
+/* OTP input */
+.cc-profile-card input[inputmode="numeric"] {
+  width: 100%;
+  max-width: 240px;
+  padding: 14px;
+  border: 1px solid #c8ebd6;
+  border-radius: 10px;
+  background: white;
+  color: #173c30;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 7px;
+  text-align: center;
+  outline: none;
+}
+
+/* OTP action buttons */
+.cc-profile-card form > div:has(input[inputmode="numeric"]) button {
+  margin: 12px 10px 0 0;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #176b4d;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cc-profile-card form > div:has(input[inputmode="numeric"]) button:last-child {
+  background: #e0eae3;
+  color: #315e49;
+}
+
+.cc-profile-card form button:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.cc-profile-card form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Verification status message */
+.cc-profile-card form p[role="status"] {
+  padding: 12px 15px;
+  margin: 14px 0;
+  border-radius: 10px;
+  background: #e7f7ed;
+  color: #176b4d;
+  border: 1px solid #b5ddc5;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+  .cc-profile-card form > div:has(input[inputmode="numeric"]) {
+    padding: 15px;
+  }
+
+  .cc-profile-card input[inputmode="numeric"] {
+    max-width: 100%;
+  }
+
+  .cc-profile-card form > div:has(input[inputmode="numeric"]) button {
+    width: 100%;
+    margin: 10px 0 0;
+  }
+}
+

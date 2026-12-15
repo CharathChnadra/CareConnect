@@ -6,6 +6,7 @@ import API from "../services/api";
 import LoadingSkeleton from "../components/LoadingSkeleton";
 import EmptyState from "../components/EmptyState";
 import Toast from "../components/Toast";
+import ContactDetails from "../components/ContactDetails";
 import "../styles/Dashboard.css";
 
 const getError = (err, fallback) =>
@@ -224,6 +225,9 @@ export default function DonationDetails() {
             )}
           </section>
         )}
+
+        <ContactDetails title="Donor Contact" contact={donation.donorContact} />
+        {donation.receiverContact && <ContactDetails title="Receiver Contact" contact={donation.receiverContact} />}
 
         <section className="action-card">
           <h3>Donation Actions</h3>

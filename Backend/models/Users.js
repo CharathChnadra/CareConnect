@@ -56,7 +56,11 @@ const userSchema = new mongoose.Schema(
                 "NGO & Charitable Organization",
                 "Orphanage & Child Care Home",
                 "Shelter & Rehabilitation Center",
-                "Community Kitchen & Food Bank"
+                "Community Kitchen & Food Bank",
+                "Old Age Home & Elderly Care Center",
+                "Educational & Student Support Institution",
+                "Healthcare & Disability Support Organization",
+                "Animal Shelter & Welfare Organization"
             ],
             required: function () {
                 return this.role === "Receiver";
@@ -93,6 +97,10 @@ const userSchema = new mongoose.Schema(
             trim: true
         },
 
+        profilePhoto: { type: String, default: "" },
+        organizationType: { type: String, trim: true, maxlength: 100 },
+        organizationWebsite: { type: String, trim: true, maxlength: 250 },
+        organizationDescription: { type: String, trim: true, maxlength: 1000 },
         verificationStatus: {
             type: String,
             enum: ["Not Required", "Pending", "Approved", "Rejected"],
